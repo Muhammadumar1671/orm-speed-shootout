@@ -1,0 +1,68 @@
+// Prisma schema mapped onto the existing tables from db/schema.sql.
+// Tables already exist, so we only `prisma generate` (never migrate).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String
+  products Product[]
+
+  @@map("categories")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String
+  full_name  String
+  country    String
+  created_at DateTime @db.Timestamptz(6)
+  orders     Order[]
+
+  @@map("users")
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  category_id Int
+  name        String
+  sku         String
+  price       Decimal     @db.Decimal(10, 2)
+  created_at  DateTime    @db.Timestamptz(6)
+  category    Category    @relation(fields: [category_id], references: [id])
+  items       OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id           BigInt      @id @default(autoincrement())
+  user_id      Int
+  status       String
+  total_amount Decimal     @db.Decimal(12, 2)
+  created_at   DateTime    @db.Timestamptz(6)
+  user         User        @relation(fields: [user_id], references: [id])
+  items        OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         BigInt  @id @default(autoincrement())
+  order_id   BigInt
+  product_id Int
+  quantity   Int
+  unit_price Decimal @db.Decimal(10, 2)
+  order      Order   @relation(fields: [order_id], references: [id])
+  product    Product @relation(fields: [product_id], references: [id])
+
+  @@map("order_items")
+}

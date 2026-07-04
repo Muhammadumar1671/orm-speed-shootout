@@ -1,0 +1,23 @@
+# Python
+**/.venv/
+**/__pycache__/
+*.pyc
+
+# Node
+**/node_modules/
+services/node-prisma/prisma/generated/
+
+# Ruby
+services/ruby-ar/vendor/bundle/
+services/ruby-ar/.bundle/
+**/Gemfile.lock
+
+# Java / Spring Boot (build output — the 51MB fat jar)
+services/spring-boot/target/
+
+# Bench
+bench/logs/
+bench/.pids
+
+# Env
+.env

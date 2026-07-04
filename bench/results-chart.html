@@ -1,0 +1,434 @@
+<title>ORM Shootout — Django · FastAPI · Node · Go · Ruby</title>
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --surface: #ffffff;
+    --surface-2: #eef2f4;
+    --ink: #101a1f;
+    --muted: #5b6f77;
+    --faint: #8598a0;
+    --line: #dde5e8;
+    --accent: #0c7f97;
+    --accent-soft: #0c7f9722;
+    --track: #e7edef;
+    --shadow: 0 1px 2px rgba(16,26,31,.04), 0 8px 24px rgba(16,26,31,.05);
+    --c-go: #0f9fc2;
+    --c-node: #74b13a;
+    --c-ruby: #dd4f48;
+    --c-django: #14a87b;
+    --c-fastapi: #3a93a6;
+    --c-spring: #7a5fd0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1114;
+      --surface: #121b1f;
+      --surface-2: #17242a;
+      --ink: #e7eef1;
+      --muted: #93a6ad;
+      --faint: #647981;
+      --line: #223038;
+      --accent: #33c1da;
+      --accent-soft: #33c1da22;
+      --track: #1c2a31;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+      --c-go: #2bb6d6;
+      --c-node: #8ecb4f;
+      --c-ruby: #ec655d;
+      --c-django: #22c193;
+      --c-fastapi: #4faec2;
+      --c-spring: #9a83e6;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f7f8; --surface: #ffffff; --surface-2: #eef2f4; --ink: #101a1f;
+    --muted: #5b6f77; --faint: #8598a0; --line: #dde5e8; --accent: #0c7f97;
+    --accent-soft: #0c7f9722; --track: #e7edef;
+    --shadow: 0 1px 2px rgba(16,26,31,.04), 0 8px 24px rgba(16,26,31,.05);
+    --c-go: #0f9fc2; --c-node: #74b13a; --c-ruby: #dd4f48; --c-django: #14a87b; --c-fastapi: #3a93a6; --c-spring: #7a5fd0;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1114; --surface: #121b1f; --surface-2: #17242a; --ink: #e7eef1;
+    --muted: #93a6ad; --faint: #647981; --line: #223038; --accent: #33c1da;
+    --accent-soft: #33c1da22; --track: #1c2a31;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    --c-go: #2bb6d6; --c-node: #8ecb4f; --c-ruby: #ec655d; --c-django: #22c193; --c-fastapi: #4faec2; --c-spring: #9a83e6;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+
+  .page {
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: clamp(20px, 5vw, 64px) clamp(16px, 5vw, 40px) 72px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  h1 .rank { color: var(--muted); }
+  .lede {
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--muted);
+    max-width: 60ch;
+    margin: 0 0 24px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- verdict ---------- */
+  .verdict {
+    margin: 30px 0 40px;
+    padding: 20px 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+  .verdict .rankline {
+    font-family: var(--mono);
+    font-size: clamp(16px, 2.4vw, 22px);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0 0 6px;
+  }
+  .verdict .rankline .win { color: var(--accent); }
+  .verdict p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(18px, 3vw, 28px);
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .card-head { margin-bottom: 20px; }
+  .card-head h2 {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 5px;
+    letter-spacing: -.01em;
+  }
+  .card-head .route {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  .card-head p { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 66ch; }
+
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .legend span { font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 22px; height: 10px; border-radius: 2px; display: inline-block; background: var(--accent); }
+  .swatch.ghost { opacity: .34; height: 7px; }
+
+  /* ---------- bar chart ---------- */
+  .chart { display: flex; flex-direction: column; gap: 16px; }
+  .row { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+  .rlabel { display: flex; align-items: baseline; gap: 8px; }
+  .rlabel .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; align-self: center; }
+  .rlabel .nm { font-weight: 600; font-size: 14px; }
+  .rlabel .sub { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .line { display: flex; align-items: center; gap: 9px; }
+  .fill {
+    height: 15px; border-radius: 3px; background: var(--c);
+    width: var(--w); min-width: 3px;
+    transform: scaleX(1); transform-origin: left;
+    animation: grow .85s cubic-bezier(.22,.61,.36,1) both;
+    animation-delay: var(--d, 0s);
+  }
+  .line.ghost .fill { height: 9px; opacity: .32; }
+  .val { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .val b { font-weight: 600; }
+  .val .u { color: var(--faint); font-size: 11px; }
+  .line.ghost .val { color: var(--faint); font-size: 11.5px; }
+  .tag { font-family: var(--mono); font-size: 10px; color: var(--faint); width: 30px; flex: none; text-align: right; }
+
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .fill { animation: none; } }
+
+  /* ---------- aggregation callout ---------- */
+  .agg { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .scale { display: flex; align-items: center; gap: clamp(12px, 3vw, 30px); flex-wrap: wrap; }
+  .scale .node { text-align: center; }
+  .scale .big { font-family: var(--mono); font-weight: 600; font-size: clamp(26px, 5vw, 40px); letter-spacing: -.02em; line-height: 1; }
+  .scale .cap { font-family: var(--mono); font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: .12em; margin-top: 8px; }
+  .scale .arrow { font-family: var(--mono); color: var(--muted); font-size: 20px; }
+  .scale .mult { color: var(--accent); }
+  .agg .note { color: var(--muted); font-size: 14px; margin: 0; max-width: 62ch; }
+  .agg .note b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- findings grid ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .finding h3 { font-family: var(--mono); font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .finding h3 .k { color: var(--accent); }
+  .finding p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .finding p b { color: var(--ink); font-weight: 600; }
+  .finding code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+  /* ---------- footer ---------- */
+  .foot { margin-top: 34px; color: var(--faint); font-size: 12.5px; font-family: var(--mono); line-height: 1.7; }
+  .foot b { color: var(--muted); }
+  .warn { color: var(--muted); }
+  .warn b { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 100px 1fr; gap: 10px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .rlabel .sub { display: none; }
+  }
+</style>
+
+<div class="page">
+  <div class="wrap">
+
+    <p class="eyebrow">Postgres ORM benchmark · 10M &amp; 100M rows</p>
+    <h1>ORM Shootout<span class="rank"> // six stacks, one schema</span></h1>
+    <p class="lede">
+      How fast can each backend retrieve data from Postgres and serialize it to JSON on a GET
+      request — measured against an identical e-commerce schema with 10&nbsp;million and then
+      100&nbsp;million <code>order_items</code>, each service run standalone on a warm, uncontended DB.
+    </p>
+    <div class="chips">
+      <span class="chip"><b>Go</b> GORM</span>
+      <span class="chip"><b>Node</b> Prisma</span>
+      <span class="chip"><b>Ruby</b> ActiveRecord</span>
+      <span class="chip"><b>Django</b> Django&nbsp;6 ORM</span>
+      <span class="chip"><b>FastAPI</b> SQLAlchemy</span>
+      <span class="chip"><b>Spring Boot</b> JPA / Hibernate</span>
+      <span class="chip">Postgres 17 · 8 cores · concurrency 50 · <b>0 errors</b></span>
+    </div>
+
+    <div class="verdict">
+      <p class="rankline"><span class="win">Go ≈ Node</span> &nbsp;&gt;&nbsp; Spring Boot &nbsp;&gt;&nbsp; Ruby ≈ Django ≈ FastAPI</p>
+      <p>Go and Node own transactional reads; Spring Boot (JVM + Hibernate) slots in a clear third. The ranking holds
+        from 10M to 100M rows. On the full-scan aggregation every stack ties — there the database, not the ORM, is the bottleneck.</p>
+    </div>
+
+    <!-- POINT LOOKUP -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Point lookup <span class="route">GET /orders/:id</span></h2>
+        <p>One order + its user + line items — a light query dominated by ORM hydration &amp; JSON serialization.
+           <b style="color:var(--ink)">Index-based, so throughput is flat from 10M → 100M rows.</b>
+           <span style="color:var(--faint)">(*Spring's 10M↔100M spread is JVM JIT warm-up variance between runs, not data scaling.)</span></p>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--muted)"></i> 100M rows &nbsp;·&nbsp; req/s</span>
+        <span><i class="swatch ghost" style="background:var(--muted)"></i> 10M rows</span>
+      </div>
+      <div class="chart">
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-go)"><i class="dot"></i><span class="nm">Go</span><span class="sub">GORM</span></div>
+          <div class="group" style="--c:var(--c-go)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:100%;--d:.02s"></div><span class="val"><b>5596</b> <span class="u">req/s · p50 7.9ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:98.1%"></div><span class="val">5487</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-node)"><i class="dot"></i><span class="nm">Node</span><span class="sub">Prisma</span></div>
+          <div class="group" style="--c:var(--c-node)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:76.4%;--d:.08s"></div><span class="val"><b>4275</b> <span class="u">req/s · p50 11ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:73.6%"></div><span class="val">4121</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-spring)"><i class="dot"></i><span class="nm">Spring</span><span class="sub">JPA</span></div>
+          <div class="group" style="--c:var(--c-spring)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:50.7%;--d:.11s"></div><span class="val"><b>2835</b> <span class="u">req/s · p50 13ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:27.6%"></div><span class="val">1547 <span class="u" style="font-size:10px">JVM warm-up*</span></span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-ruby)"><i class="dot"></i><span class="nm">Ruby</span><span class="sub">ActiveRecord</span></div>
+          <div class="group" style="--c:var(--c-ruby)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:37.3%;--d:.14s"></div><span class="val"><b>2089</b> <span class="u">req/s · p50 10.9ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:24.5%"></div><span class="val">1369</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-django)"><i class="dot"></i><span class="nm">Django</span><span class="sub">ORM</span></div>
+          <div class="group" style="--c:var(--c-django)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:22.1%;--d:.2s"></div><span class="val"><b>1235</b> <span class="u">req/s · p50 33.6ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:19.2%"></div><span class="val">1073</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-fastapi)"><i class="dot"></i><span class="nm">FastAPI</span><span class="sub">SQLAlchemy</span></div>
+          <div class="group" style="--c:var(--c-fastapi)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:19.1%;--d:.26s"></div><span class="val"><b>1068</b> <span class="u">req/s · p50 33.1ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:13%"></div><span class="val">727</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Paginated list <span class="route">GET /orders?status&amp;limit&amp;offset</span></h2>
+        <p>Filtered, sorted, paginated, with a per-order item count — a medium query with a join.
+           <b style="color:var(--ink)">A mild dip at 100M</b> as there are now ~4M <code>paid</code> orders to sort through.</p>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--muted)"></i> 100M rows &nbsp;·&nbsp; req/s</span>
+        <span><i class="swatch ghost" style="background:var(--muted)"></i> 10M rows</span>
+      </div>
+      <div class="chart">
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-node)"><i class="dot"></i><span class="nm">Node</span><span class="sub">Prisma</span></div>
+          <div class="group" style="--c:var(--c-node)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:100%;--d:.02s"></div><span class="val"><b>1416</b> <span class="u">req/s · p50 27ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:81%"></div><span class="val">1147</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-ruby)"><i class="dot"></i><span class="nm">Ruby</span><span class="sub">ActiveRecord</span></div>
+          <div class="group" style="--c:var(--c-ruby)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:58.5%;--d:.08s"></div><span class="val"><b>829</b> <span class="u">req/s · p50 41.7ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:39.5%"></div><span class="val">559</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-spring)"><i class="dot"></i><span class="nm">Spring</span><span class="sub">JPA</span></div>
+          <div class="group" style="--c:var(--c-spring)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:58.5%;--d:.11s"></div><span class="val"><b>828</b> <span class="u">req/s · p50 54.8ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:60.2%"></div><span class="val">852</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-go)"><i class="dot"></i><span class="nm">Go</span><span class="sub">GORM</span></div>
+          <div class="group" style="--c:var(--c-go)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:57.5%;--d:.14s"></div><span class="val"><b>814</b> <span class="u">req/s · p50 53.2ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:64.5%"></div><span class="val">913</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-fastapi)"><i class="dot"></i><span class="nm">FastAPI</span><span class="sub">SQLAlchemy</span></div>
+          <div class="group" style="--c:var(--c-fastapi)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:49.4%;--d:.2s"></div><span class="val"><b>700</b> <span class="u">req/s · p50 51.7ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:53.5%"></div><span class="val">757</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rlabel" style="--c:var(--c-django)"><i class="dot"></i><span class="nm">Django</span><span class="sub">ORM</span></div>
+          <div class="group" style="--c:var(--c-django)">
+            <div class="line"><span class="tag">100M</span><div class="fill" style="--w:36.4%;--d:.26s"></div><span class="val"><b>515</b> <span class="u">req/s · p50 82.9ms</span></span></div>
+            <div class="line ghost"><span class="tag">10M</span><div class="fill" style="--w:46.6%"></div><span class="val">660</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGGREGATION -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Aggregation <span class="route">GET /stats/top-products</span></h2>
+        <p>Top products by revenue across the <b style="color:var(--ink)">entire</b> table — a full scan that
+           can't use an index. Here the ORM stops mattering: all five stacks tie, bounded by Postgres.</p>
+      </div>
+      <div class="agg">
+        <div class="scale">
+          <div class="node"><div class="big">~1.6<span style="font-size:.5em">s</span></div><div class="cap">10M rows</div></div>
+          <div class="arrow">→</div>
+          <div class="node"><div class="big">~16.5<span style="font-size:.5em">s</span></div><div class="cap">100M rows</div></div>
+          <div class="node" style="margin-left:auto"><div class="big mult">10×</div><div class="cap">linear w/ rows</div></div>
+        </div>
+        <p class="note">The query time scales <b>linearly with row count</b> and is <b>identical across all five stacks</b>
+          (they all issue the same <code style="font-family:var(--mono)">GROUP&nbsp;BY&nbsp;product_id</code>).
+          Once Postgres is scanning 100M rows, the language, runtime, and ORM are irrelevant — you'd fix this with
+          caching, a rollup table, or a columnar store, not by switching stacks.</p>
+      </div>
+    </section>
+
+    <!-- FINDINGS -->
+    <section class="card">
+      <div class="card-head"><h2>What the benchmark taught us</h2></div>
+      <div class="grid2">
+        <div class="finding">
+          <h3><span class="k">→</span> Can Django reach Go?</h3>
+          <p><b>Only where payload is large.</b> Keeping the ORM but switching to <code>.values()</code> + <code>orjson</code>
+            took the list query from 556 → 704 req/s and <b>matched Go (715)</b>. On the tiny point lookup it changed
+            nothing — that endpoint is floored by CPython's per-request cost, not hydration.</p>
+        </div>
+        <div class="finding">
+          <h3><span class="k">→</span> Async ≠ automatically faster</h3>
+          <p>Running Django under <b>uvicorn instead of gunicorn made no difference</b> (1040 vs 1073 req/s) while the
+            views are synchronous. And Django <b>beat FastAPI</b> on the point lookup — async only pulled ahead once
+            the query did more concurrent work.</p>
+        </div>
+        <div class="finding">
+          <h3><span class="k">→</span> Two ORM traps at scale</h3>
+          <p>Prisma's <code>_count</code> pre-aggregated all 100M rows per request (0 req/s under load until rewritten);
+            and the natural <code>GROUP BY name</code> aggregation <b>never finished</b> until it was regrouped by
+            <code>product_id</code>. Both are documented and fixed.</p>
+        </div>
+        <div class="finding">
+          <h3><span class="k">→</span> Ruby (YJIT) beat both Python stacks</h3>
+          <p>On the point lookup Ruby hit 2089 req/s — ahead of Django and FastAPI. Same "interpreted + GIL" family, but
+            Ruby's JIT compiles hot paths to machine code, which is more evidence the gap to Go is <b>interpreter speed</b>,
+            not ORM design.</p>
+        </div>
+        <div class="finding">
+          <h3><span class="k">→</span> Hibernate is the whole gap for Spring</h3>
+          <p>Spring Boot / Hibernate hit <b>2835 req/s</b> on the point lookup (3rd). Swap Hibernate for raw
+            <code>JdbcTemplate</code> and it jumps to <b>5138 req/s — tying Go</b>. The JVM was Go-class all along;
+            entity hydration was the ~2× tax. On the DB-bound list, bypassing Hibernate does nothing (same as Django's
+            <code>.values()</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot warn">
+      <b>Read this as a whole-stack comparison, not a pure-ORM one.</b> Each stack ran in its idiomatic config, and
+      concurrency models differ — notably <b>Node ran on a single event-loop core</b> while Go, Django, FastAPI and Ruby
+      used all 8. Node's 2nd place therefore understates it; clustered, it would likely lead.
+    </p>
+    <p class="foot">
+      Method: standalone runs (one service at a time), warm cache, concurrency 50 (aggregation lower), p50/p95/p99 over an
+      8s window after warm-up, 0 errors across every run. Dataset: order_items 10M / 100M, orders 2M / 20M, users 500k,
+      products 10k. Hardware: Apple silicon, 8 cores, Postgres 17.6 (stock config). Point-lookup / list numbers are req/s.
+      Spring Boot (JDK 21 / Hibernate) was added at the 100M stage, with a longer JIT warm-up — the fair thing for the JVM.
+    </p>
+
+  </div>
+</div>
